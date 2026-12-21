@@ -9,14 +9,22 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use WilyCode\Translation\DateStyle;
 use WilyCode\Translation\LocaleFormatter\LocaleFormatter;
-use WilyCode\Translation\LocaleFormatter\LocaleFormatterPl;
+use WilyCode\Translation\LocaleFormatter\LocaleFormatterFactory;
 
-#[CoversClass(LocaleFormatterPl::class)]
+#[CoversClass(LocaleFormatterFactory::class)]
+#[CoversClass(LocaleFormatter::class)]
 final class LocaleFormatterPlTest extends TestCase
 {
+    private function createFormatter(): LocaleFormatter
+    {
+        $factory = new LocaleFormatterFactory(__DIR__ . '/../src/resources/locales');
+
+        return $factory->forCode('pl-PL');
+    }
+
     public function test_format_money_uses_pl_style_and_default_pln(): void
     {
-        $formatter = new LocaleFormatterPl();
+        $formatter = $this->createFormatter();
 
         // default: currency = PLN, fractionDigits = 2
         $result = $formatter->formatMoney(1234.567);
@@ -26,7 +34,7 @@ final class LocaleFormatterPlTest extends TestCase
 
     public function test_format_money_can_override_currency_and_fraction_digits(): void
     {
-        $formatter = new LocaleFormatterPl();
+        $formatter = $this->createFormatter();
 
         $result = $formatter->formatMoney(1234.5, 'EUR', 3);
 
@@ -35,7 +43,7 @@ final class LocaleFormatterPlTest extends TestCase
 
     public function test_format_number_uses_pl_separators(): void
     {
-        $formatter = new LocaleFormatterPl();
+        $formatter = $this->createFormatter();
 
         self::assertSame('1 234,57', $formatter->formatNumber(1234.567));
         self::assertSame('1 234,6',  $formatter->formatNumber(1234.567, 1));
@@ -44,7 +52,7 @@ final class LocaleFormatterPlTest extends TestCase
 
     public function test_format_date_uses_configured_patterns(): void
     {
-        $formatter = new LocaleFormatterPl();
+        $formatter = $this->createFormatter();
         $date      = new DateTimeImmutable('2026-01-29 12:34:56');
 
         self::assertSame('29.01.2026', $formatter->formatDate($date));
@@ -54,7 +62,7 @@ final class LocaleFormatterPlTest extends TestCase
 
     public function test_medium_date_uses_leading_zeroes(): void
     {
-        $formatter = new LocaleFormatterPl();
+        $formatter = $this->createFormatter();
         $date      = new DateTimeImmutable('2026-07-08 00:00:00');
 
         self::assertSame('08.07.2026', $formatter->formatDate($date));
@@ -62,7 +70,7 @@ final class LocaleFormatterPlTest extends TestCase
 
     public function test_format_date_long_has_no_leading_zero_and_has_year_suffix(): void
     {
-        $formatter = new LocaleFormatterPl();
+        $formatter = $this->createFormatter();
         $date      = new DateTimeImmutable('2026-01-05 00:00:00');
 
         self::assertSame('5 stycznia 2026 r.', $formatter->formatDate($date, DateStyle::Long));
@@ -70,7 +78,7 @@ final class LocaleFormatterPlTest extends TestCase
 
     public function test_format_datetime_uses_configured_patterns(): void
     {
-        $formatter = new LocaleFormatterPl();
+        $formatter = $this->createFormatter();
         $dateTime  = new DateTimeImmutable('2026-01-29 12:34:56');
 
         self::assertSame('29.01.2026 12:34:56', $formatter->formatDateTime($dateTime));
